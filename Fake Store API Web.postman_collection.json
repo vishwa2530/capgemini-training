@@ -1,0 +1,2089 @@
+{
+  "info": {
+    "_postman_id": "14d7d27d-0abe-4e26-b691-de0b69ddb998",
+    "name": "Fake Store API Web",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "52653923",
+    "_collection_link": "https://go.postman.co/collection/52653923-14d7d27d-0abe-4e26-b691-de0b69ddb998?source=collection_link"
+  },
+  "item": [
+    {
+      "name": "Products",
+      "item": [
+        {
+          "name": "addProduct",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Conditional Validation\", function () {\r",
+                  "    let status = pm.response.code;\r",
+                  "    let jsonData = pm.response.json();\r",
+                  "\r",
+                  "    if (status === 201) {\r",
+                  "\r",
+                  "        pm.expect(status).to.eql(201);\r",
+                  "        pm.expect(jsonData.title).to.eql(pm.iterationData.get(\"PRODUCT_TITLE\"));\r",
+                  "\r",
+                  "    } else {\r",
+                  "\r",
+                  "        pm.expect(status).to.be.oneOf([400, 404]);\r",
+                  "        pm.expect(jsonData).to.have.property(\"error\");\r",
+                  "        \r",
+                  "\r",
+                  "    }\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"Response time is less than 2000ms\", function () {\r",
+                  "    pm.expect(pm.response.responseTime).to.be.below(2000);\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"Response body validation\", function () {\r",
+                  "    let jsonData = pm.response.json();\r",
+                  "    pm.expect(jsonData.title).to.eql(pm.iterationData.get(\"PRODUCT_TITLE\"));\r",
+                  "    pm.expect(jsonData.price).to.eql(pm.iterationData.get(\"PRODUCT_PRICE\"));\r",
+                  "    pm.expect(jsonData.category).to.eql(pm.iterationData.get(\"PRODUCT_CATEGORY\"));\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"Response schema is valid\", function () {\r",
+                  "    let schema = {\r",
+                  "        \"type\": \"object\",\r",
+                  "        \"required\": [\"id\", \"title\", \"price\", \"description\", \"category\", \"image\"],\r",
+                  "        \"properties\": {\r",
+                  "            \"id\": { \"type\": \"integer\" },\r",
+                  "            \"title\": { \"type\": \"string\" },\r",
+                  "            \"price\": { \"type\": \"number\" },\r",
+                  "            \"description\": { \"type\": \"string\" },\r",
+                  "            \"category\": { \"type\": \"string\" },\r",
+                  "            \"image\": { \"type\": \"string\", \"format\": \"uri\" }\r",
+                  "        }\r",
+                  "    };\r",
+                  "\r",
+                  "    pm.response.to.have.jsonSchema(schema);\r",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "pm.environment.set(\"BASE_URI\", \"https://fakestoreapi.com\");\r",
+                  "\r",
+                  ""
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"id\" : {{PRODUCT_ID}},\r\n    \"title\": \"{{PRODUCT_TITLE}}\",\r\n    \"price\": {{PRODUCT_PRICE}},\r\n    \"description\": \"{{PRODUCT_DESCRIPTION}}\",\r\n    \"category\": \"{{PRODUCT_CATEGORY}}\",\r\n    \"image\": \"{{PRODUCT_IMAGE}}\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{BASE_URI}}/products",
+              "host": [
+                "{{BASE_URI}}"
+              ],
+              "path": [
+                "products"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "getAllProducts",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {\r",
+                  "    pm.response.to.have.status(200);\r",
+                  "});\r",
+                  "pm.test(\"Response time is less than 2000ms\", function () {\r",
+                  "    pm.expect(pm.response.responseTime).to.be.below(2000);\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"Each product has required fields\", function () {\r",
+                  "    let jsonData = pm.response.json();\r",
+                  "\r",
+                  "    jsonData.forEach(product => {\r",
+                  "        pm.expect(product).to.have.property(\"id\");\r",
+                  "        pm.expect(product).to.have.property(\"title\");\r",
+                  "        pm.expect(product).to.have.property(\"price\");\r",
+                  "        pm.expect(product).to.have.property(\"description\");\r",
+                  "        pm.expect(product).to.have.property(\"category\");\r",
+                  "        pm.expect(product).to.have.property(\"image\");\r",
+                  "    });\r",
+                  "});\r",
+                  ""
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "pm.environment.set(\"BASE_URI\", \"https://fakestoreapi.com\");"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{BASE_URI}}/products",
+              "host": [
+                "{{BASE_URI}}"
+              ],
+              "path": [
+                "products"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "getSingleProductWithValid",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {\r",
+                  "    pm.response.to.have.status(200);\r",
+                  "});\r",
+                  "pm.test(\"Response time is less than 2000ms\", function () {\r",
+                  "    pm.expect(pm.response.responseTime).to.be.below(2000);\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"Status code name has string\", function () {\r",
+                  "    pm.response.to.have.status(\"OK\");\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"Schema validation for product body\", function () {\r",
+                  "    var schema = {\r",
+                  "        type: \"object\",\r",
+                  "        required: [\"id\", \"title\", \"price\", \"description\", \"category\", \"image\"],\r",
+                  "        properties: {\r",
+                  "            id: {\r",
+                  "                type: \"number\"\r",
+                  "            },\r",
+                  "            title: {\r",
+                  "                type: \"string\"\r",
+                  "            },\r",
+                  "            price: {\r",
+                  "                type: \"number\"\r",
+                  "            },\r",
+                  "            description: {\r",
+                  "                type: \"string\"\r",
+                  "            },\r",
+                  "            category: {\r",
+                  "                type: \"string\"\r",
+                  "            },\r",
+                  "            image: {\r",
+                  "                type: \"string\"\r",
+                  "            }\r",
+                  "        }\r",
+                  "    };\r",
+                  "\r",
+                  "    pm.response.to.have.jsonSchema(schema);\r",
+                  "});\r",
+                  "\r",
+                  "pm.environment.set(\"PRODUCT_BODY\", JSON.stringify(pm.response.json()));\r",
+                  ""
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "pm.environment.set(\"BASE_URI\", \"https://fakestoreapi.com\");\r",
+                  "pm.environment.set(\"PRODUCT_VALID_ID\", pm.iterationData.get(\"PRODUCT_VALID_ID\"));"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{BASE_URI}}/products/{{PRODUCT_VALID_ID}}",
+              "host": [
+                "{{BASE_URI}}"
+              ],
+              "path": [
+                "products",
+                "{{PRODUCT_VALID_ID}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "getSingleProductWithInvalid",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 400\", function () {\r",
+                  "    pm.response.to.have.status(400);\r",
+                  "});\r",
+                  "pm.test(\"Response time is less than 2000ms\", function () {\r",
+                  "    pm.expect(pm.response.responseTime).to.be.below(2000);\r",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "pm.environment.set(\"BASE_URI\", \"https://fakestoreapi.com\");\r",
+                  "pm.environment.set(\"PRODUCT_INVALID_ID\", pm.iterationData.get(\"PRODUCT_INVALID_ID\"));"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{BASE_URI}}/products/{{PRODUCT_INVALID_ID}}",
+              "host": [
+                "{{BASE_URI}}"
+              ],
+              "path": [
+                "products",
+                "{{PRODUCT_INVALID_ID}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "getSingleProductWithNegative",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 400\", function () {\r",
+                  "    pm.response.to.have.status(400);\r",
+                  "});\r",
+                  "pm.test(\"Response time is less than 2000ms\", function () {\r",
+                  "    pm.expect(pm.response.responseTime).to.be.below(2000);\r",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "pm.environment.set(\"BASE_URI\", \"https://fakestoreapi.com\");\r",
+                  "pm.environment.set(\"PRODUCT_NEGATIVE_ID\", pm.iterationData.get(\"PRODUCT_NEGATIVE_ID\"));"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{BASE_URI}}/products/{{PRODUCT_NEGATIVE_ID}}",
+              "host": [
+                "{{BASE_URI}}"
+              ],
+              "path": [
+                "products",
+                "{{PRODUCT_NEGATIVE_ID}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "updateAProduct",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {\r",
+                  "    pm.response.to.have.status(200);\r",
+                  "});\r",
+                  "pm.test(\"Response time is less than 2000ms\", function () {\r",
+                  "    pm.expect(pm.response.responseTime).to.be.below(2000);\r",
+                  "});\r",
+                  "pm.test(\"Status code name has string\", function () {\r",
+                  "    pm.response.to.have.status(\"OK\");\r",
+                  "});\r",
+                  "\r",
+                  "\r",
+                  "\r",
+                  "let response = pm.response.json();\r",
+                  "let expected = pm.environment.get(\"PRODUCT_RANDOM_NUMBER\");\r",
+                  "\r",
+                  "\r",
+                  "\r",
+                  "\r",
+                  "\r",
+                  "pm.test(\"Validate price only\", function () {\r",
+                  "    pm.expect(response.price.toString()).to.eql(expected.toString());\r",
+                  "});\r",
+                  "let schema = {\r",
+                  "  \"type\": \"object\",\r",
+                  "  \"required\": [\"id\", \"title\", \"price\", \"description\", \"image\", \"category\"],\r",
+                  "  \"properties\": {\r",
+                  "    \"id\": { \"type\": \"integer\" },\r",
+                  "    \"title\": { \"type\": \"string\" },\r",
+                  "    \"price\": { \"type\": \"string\" },\r",
+                  "    \"description\": { \"type\": \"string\" },\r",
+                  "    \"image\": { \"type\": \"string\", \"format\": \"uri\" },\r",
+                  "    \"category\": { \"type\": \"string\" }\r",
+                  "  }\r",
+                  "};\r",
+                  "\r",
+                  "pm.test(\"Product schema validation\", function () {\r",
+                  "    pm.response.to.have.jsonSchema(schema);\r",
+                  "});\r",
+                  "\r",
+                  "\r",
+                  "pm.test(\"Validate updated price\", function () {\r",
+                  "    pm.expect(response.price.toString()).to.eql(expected.toString());\r",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "let body = JSON.parse(pm.environment.get(\"PRODUCT_BODY\"));\r",
+                  "\r",
+                  "let newPrice = (Math.random() * 500).toFixed(6);\r",
+                  "\r",
+                  "body.price = newPrice;\r",
+                  "\r",
+                  "pm.environment.set(\"PRODUCT_BODY\", JSON.stringify(body));\r",
+                  "pm.environment.set(\"PRODUCT_RANDOM_NUMBER\", newPrice);"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{{PRODUCT_BODY}}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{BASE_URI}}/products/{{PRODUCT_VALID_ID}}",
+              "host": [
+                "{{BASE_URI}}"
+              ],
+              "path": [
+                "products",
+                "{{PRODUCT_VALID_ID}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "deleteAProduct",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {\r",
+                  "    pm.response.to.have.status(200);\r",
+                  "});\r",
+                  "pm.test(\"Response time is less than 2000ms\", function () {\r",
+                  "    pm.expect(pm.response.responseTime).to.be.below(2000);\r",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "pm.environment.set(\"BASE_URI\", \"https://fakestoreapi.com\");\r",
+                  "pm.environment.set(\"PRODUCT_VALID_ID\", pm.iterationData.get(\"PRODUCT_VALID_ID\"));"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": []
+            },
+            "url": {
+              "raw": "{{BASE_URI}}/products/{{PRODUCT_VALID_ID}}",
+              "host": [
+                "{{BASE_URI}}"
+              ],
+              "path": [
+                "products",
+                "{{PRODUCT_VALID_ID}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "deleteAProductWithInvalidID",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 404\", function () {\r",
+                  "    pm.response.to.have.status(404);\r",
+                  "});\r",
+                  "pm.test(\"Response time is less than 2000ms\", function () {\r",
+                  "    pm.expect(pm.response.responseTime).to.be.below(2000);\r",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "pm.environment.set(\"BASE_URI\", \"https://fakestoreapi.com\");\r",
+                  "pm.environment.set(\"PRODUCT_INVALID_ID\", pm.iterationData.get(\"PRODUCT_INVALID_ID\"));"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{BASE_URI}}/products/{{PRODUCT_INVALID_ID}}",
+              "host": [
+                "{{BASE_URI}}"
+              ],
+              "path": [
+                "products",
+                "{{PRODUCT_INVALID_ID}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "deleteAProductWithNegativeID",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 404\", function () {\r",
+                  "    pm.response.to.have.status(404);\r",
+                  "});\r",
+                  "pm.test(\"Response time is less than 2000ms\", function () {\r",
+                  "    pm.expect(pm.response.responseTime).to.be.below(2000);\r",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "pm.environment.set(\"BASE_URI\", \"https://fakestoreapi.com\");\r",
+                  "pm.environment.set(\"PRODUCT_NEGATIVE_ID\", pm.iterationData.get(\"PRODUCT_NEGATIVE_ID\"));"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{BASE_URI}}/products/{{PROD_NEGATIVE_ID}}",
+              "host": [
+                "{{BASE_URI}}"
+              ],
+              "path": [
+                "products",
+                "{{PROD_NEGATIVE_ID}}"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Carts",
+      "item": [
+        {
+          "name": "addANewCart",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 201\", function () {\r",
+                  "    pm.response.to.have.status(201);\r",
+                  "});\r",
+                  "pm.test(\"Your test name\", function () {\r",
+                  "    var jsonData = pm.response.json();\r",
+                  "    pm.expect(jsonData.products[0].title).to.eql(pm.iterationData.get(\"PRODUCT_TITLE\"));\r",
+                  "    pm.expect(jsonData.products[0].price).to.eql(pm.iterationData.get(\"PRODUCT_PRICE\"));\r",
+                  "    pm.expect(jsonData.products[0].category).to.eql(pm.iterationData.get(\"PRODUCT_CATEGORY\"));\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"Response time is less than 2000ms\", function () {\r",
+                  "    pm.expect(pm.response.responseTime).to.be.below(2000);\r",
+                  "});\r",
+                  "pm.test(\"Schema validation for cart body\", function () {\r",
+                  "    var schema = {\r",
+                  "        type: \"object\",\r",
+                  "        required: [\"id\", \"userId\", \"products\"],\r",
+                  "        properties: {\r",
+                  "            id: {\r",
+                  "                type: \"number\"\r",
+                  "            },\r",
+                  "            userId: {\r",
+                  "                type: \"number\"\r",
+                  "            },\r",
+                  "            products: {\r",
+                  "                type: \"array\",\r",
+                  "                items: {\r",
+                  "                    type: \"object\",\r",
+                  "                    required: [\"id\", \"title\", \"price\", \"description\", \"category\", \"image\"],\r",
+                  "                    properties: {\r",
+                  "                        id: {\r",
+                  "                            type: \"number\"\r",
+                  "                        },\r",
+                  "                        title: {\r",
+                  "                            type: \"string\"\r",
+                  "                        },\r",
+                  "                        price: {\r",
+                  "                            type: \"number\"\r",
+                  "                        },\r",
+                  "                        description: {\r",
+                  "                            type: \"string\"\r",
+                  "                        },\r",
+                  "                        category: {\r",
+                  "                            type: \"string\"\r",
+                  "                        },\r",
+                  "                        image: {\r",
+                  "                            type: \"string\"\r",
+                  "                        }\r",
+                  "                    }\r",
+                  "                }\r",
+                  "            }\r",
+                  "        }\r",
+                  "    };\r",
+                  "\r",
+                  "    pm.response.to.have.jsonSchema(schema);\r",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  ""
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "password",
+                  "value": "{{PASSWORD}}",
+                  "type": "string"
+                },
+                {
+                  "key": "username",
+                  "value": "{{USERNAME}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"id\" : {{CARTS_ID}},\r\n    \"userId\": {{CARTS_USER_ID}},\r\n    \"products\": [\r\n    {\r\n        \"id\" : {{PRODUCT_ID}},\r\n        \"title\": \"{{PRODUCT_TITLE}}\",\r\n        \"price\": {{PRODUCT_PRICE}},\r\n        \"description\": \"{{PRODUCT_DESCRIPTION}}\",\r\n        \"category\": \"{{PRODUCT_CATEGORY}}\",\r\n        \"image\": \"{{PRODUCT_IMAGE}}\"\r\n    }\r\n    ]\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{BASE_URI}}/carts",
+              "host": [
+                "{{BASE_URI}}"
+              ],
+              "path": [
+                "carts"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "getAllCart",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {\r",
+                  "    pm.response.to.have.status(200);\r",
+                  "});\r",
+                  "pm.test(\"Response time is less than 2s\", function () {\r",
+                  "    pm.expect(pm.response.responseTime).to.be.below(2000);\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"Each cart has required fields\", function () {\r",
+                  "    let jsonData = pm.response.json();\r",
+                  "\r",
+                  "    jsonData.forEach(cart => {\r",
+                  "        pm.expect(cart).to.have.property(\"id\");\r",
+                  "        pm.expect(cart).to.have.property(\"userId\");\r",
+                  "        pm.expect(cart).to.have.property(\"date\");\r",
+                  "        pm.expect(cart).to.have.property(\"products\");\r",
+                  "    });\r",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "pm.environment.set(\"BASE_URI\", \"https://fakestoreapi.com\");"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "password",
+                  "value": "{{PASSWORD}}",
+                  "type": "string"
+                },
+                {
+                  "key": "username",
+                  "value": "{{USERNAME}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{BASE_URI}}/carts",
+              "host": [
+                "{{BASE_URI}}"
+              ],
+              "path": [
+                "carts"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "getSingleCartWithValidID",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "pm.environment.set(\"BASE_URI\", \"https://fakestoreapi.com\");\r",
+                  "pm.environment.set(\"CARTS_VALID_ID\", pm.iterationData.get(\"CARTS_VALID_ID\"));"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {\r",
+                  "    pm.response.to.have.status(200);\r",
+                  "});\r",
+                  "pm.test(\"Response time is less than 2s\", function () {\r",
+                  "    pm.expect(pm.response.responseTime).to.be.below(2000);\r",
+                  "});\r",
+                  "pm.test(\"Schema is valid\", function () {\r",
+                  "    const schema = {\r",
+                  "        type: \"object\",\r",
+                  "        required: [\"id\", \"userId\", \"date\", \"products\"],\r",
+                  "        properties: {\r",
+                  "            id: { type: \"integer\" },\r",
+                  "            userId: { type: \"integer\" },\r",
+                  "            date: { type: \"string\", format: \"date-time\" },\r",
+                  "            products: {\r",
+                  "                type: \"array\",\r",
+                  "                minItems: 1,\r",
+                  "                items: {\r",
+                  "                    type: \"object\",\r",
+                  "                    required: [\"productId\", \"quantity\"],\r",
+                  "                    properties: {\r",
+                  "                        productId: { type: \"integer\" },\r",
+                  "                        quantity: { type: \"integer\", minimum: 1 }\r",
+                  "                    }\r",
+                  "                }\r",
+                  "            },\r",
+                  "            __v: { type: \"integer\" }\r",
+                  "        },\r",
+                  "        additionalProperties: false\r",
+                  "    };\r",
+                  "\r",
+                  "    pm.response.to.have.jsonSchema(schema);\r",
+                  "});\r",
+                  "\r",
+                  "\r",
+                  "pm.environment.set(\"CART_BODY\", JSON.stringify(pm.response.json()));"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "password",
+                  "value": "{{PASSWORD}}",
+                  "type": "string"
+                },
+                {
+                  "key": "username",
+                  "value": "{{USERNAME}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{BASE_URI}}/carts/4",
+              "host": [
+                "{{BASE_URI}}"
+              ],
+              "path": [
+                "carts",
+                "4"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "getSingleCartWithInvalidID",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 400\", function () {\r",
+                  "    pm.response.to.have.status(400);\r",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "pm.environment.set(\"BASE_URI\", \"https://fakestoreapi.com\");\r",
+                  "pm.environment.set(\"CARTS_INVALID_ID\", pm.iterationData.get(\"CARTS_INVALID_ID\"));"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "password",
+                  "value": "{{PASSWORD}}",
+                  "type": "string"
+                },
+                {
+                  "key": "username",
+                  "value": "{{USERNAME}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{BASE_URI}}/carts/{{CARTS_INVALID_ID}}",
+              "host": [
+                "{{BASE_URI}}"
+              ],
+              "path": [
+                "carts",
+                "{{CARTS_INVALID_ID}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "getSingleCartWithNegativeID",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 400\", function () {\r",
+                  "    pm.response.to.have.status(400);\r",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "pm.environment.set(\"BASE_URI\", \"https://fakestoreapi.com\");\r",
+                  "pm.environment.set(\"CARTS_NEGATIVE_ID\", pm.iterationData.get(\"CARTS_NEGATIVE_ID\"));"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{BASE_URI}}/carts/{{CARTS_NEGATIVE_ID}}",
+              "host": [
+                "{{BASE_URI}}"
+              ],
+              "path": [
+                "carts",
+                "{{CARTS_NEGATIVE_ID}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "updateCart",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {\r",
+                  "    pm.response.to.have.status(200);\r",
+                  "});\r",
+                  "pm.test(\"Response time is less than 2s\", function () {\r",
+                  "    pm.expect(pm.response.responseTime).to.be.below(2000);\r",
+                  "});\r",
+                  "\r",
+                  "// Get response\r",
+                  "let response = pm.response.json();\r",
+                  "\r",
+                  "// Get CART_BODY from env and convert to object\r",
+                  "let cartBody = JSON.parse(pm.environment.get(\"CART_BODY\"));\r",
+                  "\r",
+                  "// Extract expected userId\r",
+                  "let expectedUserId = cartBody.userId;\r",
+                  "\r",
+                  "// Test\r",
+                  "pm.test(\"Validate userId in response matches CART_BODY\", function () {\r",
+                  "    pm.expect(response.userId.toString()).to.eql(expectedUserId.toString());\r",
+                  "});\r",
+                  "\r",
+                  "let schema = {\r",
+                  "  \"type\": \"object\",\r",
+                  "  \"required\": [\"id\", \"userId\", \"date\", \"products\"],\r",
+                  "  \"properties\": {\r",
+                  "    \"id\": { \"type\": \"integer\" },\r",
+                  "    \"userId\": { \"type\": \"string\" },\r",
+                  "    \"date\": { \"type\": \"string\", \"format\": \"date-time\" },\r",
+                  "    \"products\": {\r",
+                  "      \"type\": \"array\",\r",
+                  "      \"items\": {\r",
+                  "        \"type\": \"object\",\r",
+                  "        \"required\": [\"productId\", \"quantity\"],\r",
+                  "        \"properties\": {\r",
+                  "          \"productId\": { \"type\": \"integer\" },\r",
+                  "          \"quantity\": { \"type\": \"integer\" }\r",
+                  "        }\r",
+                  "      }\r",
+                  "    }\r",
+                  "  }\r",
+                  "};\r",
+                  "\r",
+                  "pm.test(\"Schema validation\", function () {\r",
+                  "    pm.response.to.have.jsonSchema(schema);\r",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "let cartBodyStr = pm.environment.get(\"CART_BODY\");\r",
+                  "let randomNum = Math.floor(Math.random() * 99) + 1;\r",
+                  "\r",
+                  "// 2. Convert string → JSON object\r",
+                  "let cartBody = JSON.parse(cartBodyStr);\r",
+                  "\r",
+                  "// 3. Update userId (append random number)\r",
+                  "cartBody.userId = cartBody.userId.toString() + randomNum.toString();\r",
+                  "\r",
+                  "// 4. Convert back → string and store again\r",
+                  "pm.environment.set(\"CART_BODY\", JSON.stringify(cartBody));"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{{CART_BODY}}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{BASE_URI}}/carts/3",
+              "host": [
+                "{{BASE_URI}}"
+              ],
+              "path": [
+                "carts",
+                "3"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "deleteValidId",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {\r",
+                  "    pm.response.to.have.status(200);\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"Delete request successful\", function () {\r",
+                  "    pm.expect(pm.response.code).to.be.oneOf([200, 204]);\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"Response body is empty\", function () {\r",
+                  "    pm.expect(pm.response.text()).to.be.empty;\r",
+                  "});\r",
+                  ""
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "pm.environment.set(\"BASE_URI\", \"https://fakestoreapi.com\");\r",
+                  "pm.environment.set(\"CARTS_VALID_ID\", pm.iterationData.get(\"CARTS_VALID_ID\"));"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{BASE_URI}}/carts/{{CARTS_VALID_ID}}",
+              "host": [
+                "{{BASE_URI}}"
+              ],
+              "path": [
+                "carts",
+                "{{CARTS_VALID_ID}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "deleteCartWithInvalidID",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "pm.environment.set(\"BASE_URI\", \"https://fakestoreapi.com\");\r",
+                  "pm.environment.set(\"CARTS_INVALID_ID\", pm.iterationData.get(\"CARTS_INVALID_ID\"));"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 404\", function () {",
+                  "    pm.response.to.have.status(404);",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "password",
+                  "value": "{{PASSWORD}}",
+                  "type": "string"
+                },
+                {
+                  "key": "username",
+                  "value": "{{USERNAME}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "DELETE",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"id\": 1,\r\n  \"userId\": 10,\r\n  \"products\": [\r\n    {\r\n      \"id\": 20,\r\n      \"title\": \"Snacks\",\r\n      \"price\": 50,\r\n      \"description\": \"String\",\r\n      \"category\": \"food\",\r\n      \"image\": \"http://food.com\"\r\n    }\r\n  ]\r\n}"
+            },
+            "url": {
+              "raw": "{{BASE_URI}}/carts/{{CARTS_INVALID_ID}}",
+              "host": [
+                "{{BASE_URI}}"
+              ],
+              "path": [
+                "carts",
+                "{{CARTS_INVALID_ID}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "deleteCartWithNegativeID",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {\r",
+                  "    pm.response.to.have.status(200);\r",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{BASE_URI}}/carts/{{CARTS_NEGATIVE_ID}}",
+              "host": [
+                "{{BASE_URI}}"
+              ],
+              "path": [
+                "carts",
+                "{{CARTS_NEGATIVE_ID}}"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Users",
+      "item": [
+        {
+          "name": "addNewUser",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "//  Status Code",
+                  "pm.test(\"Status code is 201\", function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "",
+                  "//  Successful request",
+                  "pm.test(\"Successful POST request\", function () {",
+                  "    pm.expect(pm.response.code).to.be.oneOf([200, 201]);",
+                  "});",
+                  "",
+                  "//  ID exists",
+                  "pm.test(\"Validate ID is present\", function () {",
+                  "    let jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property(\"id\");",
+                  "});",
+                  "",
+                  "//  ID is number",
+                  "pm.test(\"Validate ID is number\", function () {",
+                  "    let jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.id).to.be.a(\"number\");",
+                  "});",
+                  "",
+                  "//  ID is generated",
+                  "pm.test(\"Validate ID is generated\", function () {",
+                  "    let jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.id).to.be.above(0);",
+                  "});",
+                  "",
+                  "//  Schema Validation",
+                  "pm.test(\"Schema Validation for POST /users\", function () {",
+                  "    let schema = {",
+                  "        type: \"object\",",
+                  "        required: [\"id\"],",
+                  "        properties: {",
+                  "            id: {",
+                  "                type: \"number\"",
+                  "            }",
+                  "        }",
+                  "    };",
+                  "",
+                  "    pm.response.to.have.jsonSchema(schema);",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "pm.environment.set(\"BASE_URI\", \"https://fakestoreapi.com\");\r",
+                  ""
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "password",
+                  "value": "{{PASSWORD}}",
+                  "type": "string"
+                },
+                {
+                  "key": "username",
+                  "value": "{{USERNAME}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n\"id\": {{USERS_ID}},\r\n\"username\": \"{{USERS_USERNAME}}\",\r\n\"email\": \"{{USERS_EMAIL}}\",\r\n\"password\": \"{{USERS_PASSWORD}}\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{BASE_URI}}/users",
+              "host": [
+                "{{BASE_URI}}"
+              ],
+              "path": [
+                "users"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "getAllUsers",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "let res = pm.response.json();",
+                  "",
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Response time is less than 2000ms\", function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(2000);",
+                  "});",
+                  "",
+                  "pm.test(\"User object has required fields\", function () {",
+                  "    pm.expect(res[0]).to.have.property(\"id\");",
+                  "    pm.expect(res[0]).to.have.property(\"username\");",
+                  "    pm.expect(res[0]).to.have.property(\"email\");",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "pm.environment.set(\"BASE_URI\", \"https://fakestoreapi.com\");"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "password",
+                  "value": "{{PASSWORD}}",
+                  "type": "string"
+                },
+                {
+                  "key": "username",
+                  "value": "{{USERNAME}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{BASE_URI}}/users",
+              "host": [
+                "{{BASE_URI}}"
+              ],
+              "path": [
+                "users"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "getSingleUser",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Successful POST request\", function () {",
+                  "    pm.expect(pm.response.code).to.be.oneOf([200, 201]);",
+                  "});",
+                  "",
+                  "pm.test(\"Response has id\", function () {",
+                  "    let res = pm.response.json();",
+                  "    pm.expect(res.id).to.exist;",
+                  "});",
+                  "",
+                  "pm.environment.set(\"USER_BODY\", JSON.stringify(pm.response.json()));"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "pm.environment.set(\"BASE_URI\", \"https://fakestoreapi.com\");\r",
+                  "pm.environment.set(\"USERS_VALID_ID\", pm.iterationData.get(\"USERS_VALID_ID\"));"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "password",
+                  "value": "{{PASSWORD}}",
+                  "type": "string"
+                },
+                {
+                  "key": "username",
+                  "value": "{{USERNAME}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{BASE_URI}}/users/{{USERS_VALID_ID}}",
+              "host": [
+                "{{BASE_URI}}"
+              ],
+              "path": [
+                "users",
+                "{{USERS_VALID_ID}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "getSingleUserInvalid",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 400\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "pm.test(\"Successful POST request\", function () {",
+                  "    pm.expect(pm.response.code).to.be.oneOf([400, 404]);",
+                  "});",
+                  "",
+                  "pm.test(\"Body is correct\", function () {",
+                  "    pm.response.to.have.body(\"response_body_string\");",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "pm.environment.set(\"BASE_URI\", \"https://fakestoreapi.com\");\r",
+                  "pm.environment.set(\"USERS_INVALID_ID\", pm.iterationData.get(\"USERS_INVALID_ID\"));"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{BASE_URI}}/users/{{USERS_INVALID_ID}}",
+              "host": [
+                "{{BASE_URI}}"
+              ],
+              "path": [
+                "users",
+                "{{USERS_INVALID_ID}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "getSingleUserNegative",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "pm.environment.set(\"BASE_URI\", \"https://fakestoreapi.com\");\r",
+                  "pm.environment.set(\"USERS_NEGATIVE_ID\", pm.iterationData.get(\"USERS_NEGATIVE_ID\"));"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 400\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "pm.test(\"Successful POST request\", function () {",
+                  "    pm.expect(pm.response.code).to.be.oneOf([400, 404]);",
+                  "});",
+                  "",
+                  "pm.test(\"Body is correct\", function () {",
+                  "    pm.response.to.have.body(\"response_body_string\");",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{BASE_URI}}/users/{{USERS_NEGATIVE_ID}}",
+              "host": [
+                "{{BASE_URI}}"
+              ],
+              "path": [
+                "users",
+                "{{USERS_NEGATIVE_ID}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "updateUser",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "",
+                  "pm.test(\"Response schema is valid\", function () {",
+                  "    let schema = {",
+                  "        \"type\": \"object\",",
+                  "        \"required\": [\"id\", \"username\", \"email\", \"password\"],",
+                  "        \"properties\": {",
+                  "            \"id\": { \"type\": \"integer\" },",
+                  "            \"username\": { \"type\": \"string\" },",
+                  "            \"email\": { \"type\": \"string\" },",
+                  "            \"password\": { \"type\": \"string\" }",
+                  "        }",
+                  "    };",
+                  "",
+                  "    pm.response.to.have.jsonSchema(schema);",
+                  "});   ",
+                  "",
+                  "let response = pm.response.json();",
+                  "let expected = pm.environment.get(\"USER_RANDOM_NUMBER\");",
+                  "",
+                  "pm.test(\"Validate password only\", function () {",
+                  "    pm.expect(response.password.toString()).to.eql(expected.toString());",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "let body = JSON.parse(pm.environment.get(\"USER_BODY\"));\r",
+                  "let random = Math.floor(Math.random() * 1000000);\r",
+                  "\r",
+                  "body.password = random.toString();\r",
+                  "\r",
+                  "pm.environment.set(\"USER_BODY\", JSON.stringify(body));\r",
+                  "pm.environment.set(\"USER_RANDOM_NUMBER\", random.toString());"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{{USER_BODY}}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{BASE_URI}}/users/{{USERS_VALID_ID}}",
+              "host": [
+                "{{BASE_URI}}"
+              ],
+              "path": [
+                "users",
+                "{{USERS_VALID_ID}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "deleteUserValid",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"Successful POST request\", function () {",
+                  "    pm.expect(pm.response.code).to.be.oneOf([200, 204]);",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "pm.environment.set(\"BASE_URI\", \"https://fakestoreapi.com\");\r",
+                  "pm.environment.set(\"USERS_VALID_ID\", pm.iterationData.get(\"USERS_VALID_ID\"));"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{BASE_URI}}/users/{{USERS_VALID_ID}}",
+              "host": [
+                "{{BASE_URI}}"
+              ],
+              "path": [
+                "users",
+                "{{USERS_VALID_ID}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "deleteUserInvalid",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 400\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "pm.test(\"Successful POST request\", function () {",
+                  "    pm.expect(pm.response.code).to.be.oneOf([400, 404]);",
+                  "})"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "pm.environment.set(\"BASE_URI\", \"https://fakestoreapi.com\");\r",
+                  "pm.environment.set(\"USERS_INVALID_ID\", pm.iterationData.get(\"USERS_INVALID_ID\"));"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{BASE_URI}}/users/{{USERS_INVALID_ID}}",
+              "host": [
+                "{{BASE_URI}}"
+              ],
+              "path": [
+                "users",
+                "{{USERS_INVALID_ID}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "deleteAUsersWithNegativeID",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 404\", function () {\r",
+                  "    pm.response.to.have.status(404);\r",
+                  "});\r",
+                  ""
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  ""
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{BASE_URI}}/users/{{USER_NEGATIVE_ID}}",
+              "host": [
+                "{{BASE_URI}}"
+              ],
+              "path": [
+                "users",
+                "{{USER_NEGATIVE_ID}}"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "createLogin",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "let jsonData = pm.response.json();\r",
+                  "\r",
+                  "// Status Code\r",
+                  "pm.test(\"Status code is 201\", function () {\r",
+                  "    pm.response.to.have.status(201);\r",
+                  "});\r",
+                  "\r",
+                  "// Token exists\r",
+                  "pm.test(\"Token is present\", function () {\r",
+                  "    pm.expect(jsonData).to.have.property(\"token\");\r",
+                  "});\r",
+                  "\r",
+                  "// Token is string\r",
+                  "pm.test(\"Token is string\", function () {\r",
+                  "    pm.expect(jsonData.token).to.be.a(\"string\");\r",
+                  "});\r",
+                  ""
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "pm.environment.set(\"BASE_URI\", \"https://fakestoreapi.com\");",
+                  ""
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"username\": \"{{AUTH_USERNAME}}\",\r\n  \"password\": \"{{AUTH_PASSWORD}}\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{BASE_URI}}/auth/login",
+              "host": [
+                "{{BASE_URI}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "createLoginWithoutPassword",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 400\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  ""
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "pm.environment.set(\"BASE_URI\", \"https://fakestoreapi.com\");\r",
+                  "\r",
+                  ""
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "password",
+                  "value": "{{PASSWORD}}",
+                  "type": "string"
+                },
+                {
+                  "key": "username",
+                  "value": "{{USERNAME}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"username\": \"{{AUTH_USERNAME}}\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{BASE_URI}}/auth/login",
+              "host": [
+                "{{BASE_URI}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "createLoginWithoutUsername",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 400 Bad Request\", function () {\r",
+                  "    pm.response.to.have.status(400);\r",
+                  "});\r",
+                  "let jsonData = pm.response.json();\r",
+                  "\r",
+                  "// Status Code (flexible due to API behavior)\r",
+                  "pm.test(\"Status Code Validation\", function () {\r",
+                  "    pm.expect(pm.response.code).to.be.oneOf([200, 400]);\r",
+                  "});\r",
+                  ""
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "pm.environment.set(\"BASE_URI\", \"https://fakestoreapi.com\");",
+                  ""
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"password\": \"{{AUTH_PASSWORD}}\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{BASE_URI}}/auth/login",
+              "host": [
+                "{{BASE_URI}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "createLoginWithoutJSON",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 400 Bad Request\", function () {\r",
+                  "    pm.response.to.have.status(400);\r",
+                  "});\r",
+                  "\r",
+                  ""
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "pm.environment.set(\"BASE_URI\", \"https://fakestoreapi.com\");",
+                  ""
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{BASE_URI}}/auth/login",
+              "host": [
+                "{{BASE_URI}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}
